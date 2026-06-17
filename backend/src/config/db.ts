@@ -11,6 +11,7 @@ export const dbConfig = {
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'transaction_validator',
+  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
 };
 
 // Get a connection directly to the MySQL server (without specifying a DB)
@@ -22,6 +23,7 @@ export const getAdminConnection = async () => {
     user: dbConfig.user,
     password: dbConfig.password,
     multipleStatements: true,
+    ssl: dbConfig.ssl,
   });
 };
 
@@ -40,6 +42,7 @@ export const getPool = (): mysql.Pool => {
       connectionLimit: 15,
       queueLimit: 0,
       multipleStatements: true,
+      ssl: dbConfig.ssl,
     });
   }
   return pool;
