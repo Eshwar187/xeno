@@ -988,6 +988,10 @@ input[type="range"] {
 }
 
 @media (max-width: 768px) {
+  .app-layout {
+    flex-direction: column;
+  }
+
   .top-navbar {
     height: auto;
     flex-direction: column;
