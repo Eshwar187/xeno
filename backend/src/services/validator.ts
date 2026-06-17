@@ -1,4 +1,4 @@
-import { getPool, ensureSessionRules } from '../config/db';
+import { getPool } from '../config/db';
 
 export interface PhoneRule {
   country_code: string;
@@ -47,24 +47,13 @@ export class TransactionValidator {
   /**
    * Initialize rules by loading them from the database
    */
-  async loadRules(sessionId?: string) {
+  async loadRules() {
     const pool = getPool();
     
-    if (sessionId) {
-      await ensureSessionRules(pool, sessionId);
-    }
-    
     // Load active phone rules
-    let phoneQuery = 'SELECT country_code, country_name, phone_length, regex_pattern FROM validation_rules_phone WHERE is_active = 1';
-    const phoneParams = [];
-    if (sessionId) {
-      phoneQuery += ' AND session_id = ?';
-      phoneParams.push(sessionId);
-    } else {
-      phoneQuery += ' AND session_id IS NULL';
-    }
-
-    const [phoneRows] = await pool.query(phoneQuery, phoneParams);
+    const [phoneRows] = await pool.query(
+      'SELECT country_code, country_name, phone_length, regex_pattern FROM validation_rules_phone WHERE is_active = 1'
+    );
     this.phoneRules.clear();
     (phoneRows as any[]).forEach((row) => {
       this.phoneRules.set(row.country_code.toUpperCase(), {
@@ -76,19 +65,12 @@ export class TransactionValidator {
     });
 
     // Load active date rules
-    let dateQuery = 'SELECT format_name, regex_pattern, js_format FROM validation_rules_date WHERE is_active = 1';
-    const dateParams = [];
-    if (sessionId) {
-      dateQuery += ' AND session_id = ?';
-      dateParams.push(sessionId);
-    } else {
-      dateQuery += ' AND session_id IS NULL';
-    }
-
-    const [dateRows] = await pool.query(dateQuery, dateParams);
+    const [dateRows] = await pool.query(
+      'SELECT format_name, regex_pattern, js_format FROM validation_rules_date WHERE is_active = 1'
+    );
     this.dateRules = dateRows as DateRule[];
     
-    console.log(`Validator loaded: ${this.phoneRules.size} phone rules, ${this.dateRules.length} date rules for session: ${sessionId || 'global'}.`);
+    console.log(`Validator loaded: ${this.phoneRules.size} phone rules, ${this.dateRules.length} date rules.`);
   }
 
   /**

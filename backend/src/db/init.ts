@@ -3,26 +3,22 @@ import { getAdminConnection, dbConfig } from '../config/db';
 const schemaSQL = `
 CREATE TABLE IF NOT EXISTS validation_rules_phone (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  country_code VARCHAR(10) NOT NULL,
+  country_code VARCHAR(10) NOT NULL UNIQUE,
   country_name VARCHAR(100) NOT NULL,
   phone_length INT NOT NULL,
   regex_pattern VARCHAR(255) NOT NULL,
   is_active TINYINT(1) DEFAULT 1,
-  session_id VARCHAR(100) NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  UNIQUE KEY unique_country_session (country_code, session_id)
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS validation_rules_date (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  format_name VARCHAR(50) NOT NULL,
+  format_name VARCHAR(50) NOT NULL UNIQUE,
   regex_pattern VARCHAR(255) NOT NULL,
   js_format VARCHAR(100) NOT NULL,
   is_active TINYINT(1) DEFAULT 1,
-  session_id VARCHAR(100) NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY unique_format_session (format_name, session_id)
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS dataset_uploads (
@@ -109,30 +105,6 @@ export const initializeDatabase = async () => {
     } catch (e) {
       // Ignore if column already exists
     }
-
-    // Migrate phone rules table
-    try {
-      await conn.query('ALTER TABLE validation_rules_phone ADD COLUMN session_id VARCHAR(100) NULL;');
-      console.log('Added session_id column to validation_rules_phone.');
-    } catch (e) {}
-    try {
-      await conn.query('ALTER TABLE validation_rules_phone DROP INDEX country_code;');
-    } catch (e) {}
-    try {
-      await conn.query('ALTER TABLE validation_rules_phone ADD UNIQUE KEY unique_country_session (country_code, session_id);');
-    } catch (e) {}
-
-    // Migrate date rules table
-    try {
-      await conn.query('ALTER TABLE validation_rules_date ADD COLUMN session_id VARCHAR(100) NULL;');
-      console.log('Added session_id column to validation_rules_date.');
-    } catch (e) {}
-    try {
-      await conn.query('ALTER TABLE validation_rules_date DROP INDEX format_name;');
-    } catch (e) {}
-    try {
-      await conn.query('ALTER TABLE validation_rules_date ADD UNIQUE KEY unique_format_session (format_name, session_id);');
-    } catch (e) {}
     
     // Seed Tables
     console.log('Seeding initial rules...');
