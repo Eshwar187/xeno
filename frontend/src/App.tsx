@@ -1175,7 +1175,8 @@ export default function App() {
                                   className="chunk-download-btn"
                                   onClick={(e) => {
                                     e.preventDefault();
-                                    window.open(`http://localhost:5000${chunk.file_path}`, '_blank');
+                                    const baseUrl = API_URL.endsWith('/api') ? API_URL.slice(0, -4) : API_URL;
+                                    window.open(`${baseUrl}${chunk.file_path}`, '_blank');
                                   }}
                                 >
                                   <Download size={10} />
