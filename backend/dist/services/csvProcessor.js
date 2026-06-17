@@ -65,7 +65,7 @@ class CsvProcessor {
         const [uploadResult] = await pool.query('INSERT INTO dataset_uploads (file_name, file_size, chunk_size, status, session_id) VALUES (?, ?, ?, ?, ?)', [originalFileName, fileSize, chunkSize, 'processing', sessionId || null]);
         const uploadId = uploadResult.insertId;
         const validator = new validator_1.TransactionValidator();
-        await validator.loadRules();
+        await validator.loadRules(sessionId);
         const allRecords = [];
         const validRecords = [];
         let allErrors = [];

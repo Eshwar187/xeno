@@ -10,10 +10,22 @@ class TransactionValidator {
     /**
      * Initialize rules by loading them from the database
      */
-    async loadRules() {
+    async loadRules(sessionId) {
         const pool = (0, db_1.getPool)();
+        if (sessionId) {
+            await (0, db_1.ensureSessionRules)(pool, sessionId);
+        }
         // Load active phone rules
-        const [phoneRows] = await pool.query('SELECT country_code, country_name, phone_length, regex_pattern FROM validation_rules_phone WHERE is_active = 1');
+        let phoneQuery = 'SELECT country_code, country_name, phone_length, regex_pattern FROM validation_rules_phone WHERE is_active = 1';
+        const phoneParams = [];
+        if (sessionId) {
+            phoneQuery += ' AND session_id = ?';
+            phoneParams.push(sessionId);
+        }
+        else {
+            phoneQuery += ' AND session_id IS NULL';
+        }
+        const [phoneRows] = await pool.query(phoneQuery, phoneParams);
         this.phoneRules.clear();
         phoneRows.forEach((row) => {
             this.phoneRules.set(row.country_code.toUpperCase(), {
@@ -24,9 +36,18 @@ class TransactionValidator {
             });
         });
         // Load active date rules
-        const [dateRows] = await pool.query('SELECT format_name, regex_pattern, js_format FROM validation_rules_date WHERE is_active = 1');
+        let dateQuery = 'SELECT format_name, regex_pattern, js_format FROM validation_rules_date WHERE is_active = 1';
+        const dateParams = [];
+        if (sessionId) {
+            dateQuery += ' AND session_id = ?';
+            dateParams.push(sessionId);
+        }
+        else {
+            dateQuery += ' AND session_id IS NULL';
+        }
+        const [dateRows] = await pool.query(dateQuery, dateParams);
         this.dateRules = dateRows;
-        console.log(`Validator loaded: ${this.phoneRules.size} phone rules, ${this.dateRules.length} date rules.`);
+        console.log(`Validator loaded: ${this.phoneRules.size} phone rules, ${this.dateRules.length} date rules for session: ${sessionId || 'global'}.`);
     }
     /**
      * Validates a single transaction record (1-indexed row index)

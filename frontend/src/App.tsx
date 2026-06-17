@@ -177,10 +177,10 @@ export default function App() {
   const fetchRules = async () => {
     setLoadingRules(true);
     try {
-      const phoneRes = await fetch(`${API_URL}/rules/phone`);
+      const phoneRes = await fetch(`${API_URL}/rules/phone?sessionId=${sessionId}`);
       const phoneJson = await phoneRes.json();
       
-      const dateRes = await fetch(`${API_URL}/rules/date`);
+      const dateRes = await fetch(`${API_URL}/rules/date?sessionId=${sessionId}`);
       const dateJson = await dateRes.json();
       
       if (phoneJson.success) setPhoneRules(phoneJson.data);
@@ -313,7 +313,7 @@ export default function App() {
       const res = await fetch(`${API_URL}/rules/phone`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newPhoneRule),
+        body: JSON.stringify({ ...newPhoneRule, sessionId }),
       });
       const json = await res.json();
       if (json.success) {
@@ -375,7 +375,7 @@ export default function App() {
       const res = await fetch(`${API_URL}/rules/date`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newDateRule),
+        body: JSON.stringify({ ...newDateRule, sessionId }),
       });
       const json = await res.json();
       if (json.success) {

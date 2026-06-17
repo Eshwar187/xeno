@@ -48,7 +48,7 @@ export class CsvProcessor {
     const uploadId = (uploadResult as any).insertId;
 
     const validator = new TransactionValidator();
-    await validator.loadRules();
+    await validator.loadRules(sessionId);
 
     const allRecords: TransactionRecord[] = [];
     const validRecords: TransactionRecord[] = [];

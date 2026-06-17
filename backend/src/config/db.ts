@@ -47,3 +47,42 @@ export const getPool = (): mysql.Pool => {
   }
   return pool;
 };
+
+/**
+ * Ensures validation rules exist for a specific sessionId by copying default rules.
+ */
+export const ensureSessionRules = async (poolOrConn: mysql.Pool | mysql.Connection, sessionId: string) => {
+  // 1. Check if phone rules exist for this sessionId
+  const [phoneRows] = await poolOrConn.query(
+    'SELECT COUNT(*) as count FROM validation_rules_phone WHERE session_id = ?',
+    [sessionId]
+  );
+  if ((phoneRows as any[])[0].count === 0) {
+    // Copy default phone rules (where session_id is null)
+    await poolOrConn.query(
+      `INSERT INTO validation_rules_phone (country_code, country_name, phone_length, regex_pattern, is_active, session_id)
+       SELECT country_code, country_name, phone_length, regex_pattern, is_active, ? 
+       FROM validation_rules_phone 
+       WHERE session_id IS NULL`,
+      [sessionId]
+    );
+    console.log(`Copied default phone rules for session: ${sessionId}`);
+  }
+
+  // 2. Check if date rules exist for this sessionId
+  const [dateRows] = await poolOrConn.query(
+    'SELECT COUNT(*) as count FROM validation_rules_date WHERE session_id = ?',
+    [sessionId]
+  );
+  if ((dateRows as any[])[0].count === 0) {
+    // Copy default date rules (where session_id is null)
+    await poolOrConn.query(
+      `INSERT INTO validation_rules_date (format_name, regex_pattern, js_format, is_active, session_id)
+       SELECT format_name, regex_pattern, js_format, is_active, ? 
+       FROM validation_rules_date 
+       WHERE session_id IS NULL`,
+      [sessionId]
+    );
+    console.log(`Copied default date rules for session: ${sessionId}`);
+  }
+};
