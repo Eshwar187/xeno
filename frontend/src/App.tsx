@@ -80,6 +80,17 @@ interface DateRule {
   is_active: number;
 }
 
+// Generate persistent unique session ID for user-specific uploads
+const getSessionId = () => {
+  let id = localStorage.getItem('xeno_session_id');
+  if (!id) {
+    id = 'session_' + Math.random().toString(36).substring(2, 15) + '_' + Date.now().toString(36);
+    localStorage.setItem('xeno_session_id', id);
+  }
+  return id;
+};
+const sessionId = getSessionId();
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<'dashboard' | 'validations' | 'settings' | 'schema' | 'audit'>('dashboard');
   
@@ -148,7 +159,7 @@ export default function App() {
   const fetchHistory = async () => {
     setLoadingHistory(true);
     try {
-      const res = await fetch(`${API_URL}/datasets`);
+      const res = await fetch(`${API_URL}/datasets?sessionId=${sessionId}`);
       const json = await res.json();
       if (json.success) {
         setHistory(json.data);
@@ -249,6 +260,7 @@ export default function App() {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('chunkSize', String(chunkSize));
+    formData.append('sessionId', sessionId);
 
     try {
       setUploadProgress('processing');
@@ -520,7 +532,7 @@ export default function App() {
     <div className="app-layout">
       {/* 1. Top Navigation Bar Header */}
       <header className="top-navbar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '2.5rem' }}>
+        <div className="navbar-left">
           <div className="navbar-brand">
             <div className="navbar-logo">X</div>
             <span>XENO</span>

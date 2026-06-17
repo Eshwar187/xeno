@@ -48,8 +48,9 @@ const uploadDataset = async (req, res) => {
     if (isNaN(chunkSize) || chunkSize <= 0) {
         return res.status(400).json({ success: false, error: 'Chunk size must be a positive integer.' });
     }
+    const sessionId = req.body.sessionId || null;
     try {
-        const result = await csvProcessor.processFile(req.file.path, req.file.originalname, req.file.size, chunkSize);
+        const result = await csvProcessor.processFile(req.file.path, req.file.originalname, req.file.size, chunkSize, sessionId);
         res.status(200).json({ success: true, data: result });
     }
     catch (error) {
@@ -64,9 +65,17 @@ const uploadDataset = async (req, res) => {
 exports.uploadDataset = uploadDataset;
 // Get list of uploads (history)
 const getUploadHistory = async (req, res) => {
+    const sessionId = req.query.sessionId;
     try {
         const pool = (0, db_1.getPool)();
-        const [rows] = await pool.query('SELECT id, file_name, file_size, total_rows, valid_rows, invalid_rows, chunk_size, status, created_at FROM dataset_uploads ORDER BY created_at DESC');
+        let query = 'SELECT id, file_name, file_size, total_rows, valid_rows, invalid_rows, chunk_size, status, created_at FROM dataset_uploads';
+        const params = [];
+        if (sessionId) {
+            query += ' WHERE session_id = ?';
+            params.push(sessionId);
+        }
+        query += ' ORDER BY created_at DESC';
+        const [rows] = await pool.query(query, params);
         res.json({ success: true, data: rows });
     }
     catch (error) {

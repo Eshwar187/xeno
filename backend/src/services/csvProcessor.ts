@@ -35,14 +35,15 @@ export class CsvProcessor {
     filePath: string,
     originalFileName: string,
     fileSize: number,
-    chunkSize: number
+    chunkSize: number,
+    sessionId?: string
   ): Promise<ProcessResult> {
     const pool = getPool();
     
     // 1. Create dataset upload record in DB
     const [uploadResult] = await pool.query(
-      'INSERT INTO dataset_uploads (file_name, file_size, chunk_size, status) VALUES (?, ?, ?, ?)',
-      [originalFileName, fileSize, chunkSize, 'processing']
+      'INSERT INTO dataset_uploads (file_name, file_size, chunk_size, status, session_id) VALUES (?, ?, ?, ?, ?)',
+      [originalFileName, fileSize, chunkSize, 'processing', sessionId || null]
     );
     const uploadId = (uploadResult as any).insertId;
 

@@ -59,10 +59,10 @@ class CsvProcessor {
     /**
      * Processes the uploaded CSV file: validates it, splits it, and writes the output files.
      */
-    async processFile(filePath, originalFileName, fileSize, chunkSize) {
+    async processFile(filePath, originalFileName, fileSize, chunkSize, sessionId) {
         const pool = (0, db_1.getPool)();
         // 1. Create dataset upload record in DB
-        const [uploadResult] = await pool.query('INSERT INTO dataset_uploads (file_name, file_size, chunk_size, status) VALUES (?, ?, ?, ?)', [originalFileName, fileSize, chunkSize, 'processing']);
+        const [uploadResult] = await pool.query('INSERT INTO dataset_uploads (file_name, file_size, chunk_size, status, session_id) VALUES (?, ?, ?, ?, ?)', [originalFileName, fileSize, chunkSize, 'processing', sessionId || null]);
         const uploadId = uploadResult.insertId;
         const validator = new validator_1.TransactionValidator();
         await validator.loadRules();

@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS dataset_uploads (
   invalid_rows INT DEFAULT 0,
   chunk_size INT DEFAULT 100,
   status ENUM('processing', 'completed', 'failed') DEFAULT 'processing',
+  session_id VARCHAR(100) NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -93,6 +94,14 @@ const initializeDatabase = async () => {
             if (query.trim()) {
                 await conn.query(query);
             }
+        }
+        // Migrate existing table to add session_id if missing
+        try {
+            await conn.query('ALTER TABLE dataset_uploads ADD COLUMN session_id VARCHAR(100) NULL;');
+            console.log('Added session_id column to dataset_uploads.');
+        }
+        catch (e) {
+            // Ignore if column already exists
         }
         // Seed Tables
         console.log('Seeding initial rules...');
