@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   Download,
-  Database,
   Sliders,
   ChevronRight,
   ChevronLeft,
@@ -92,7 +91,7 @@ const getSessionId = () => {
 const sessionId = getSessionId();
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'validations' | 'settings' | 'schema' | 'audit'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'validations' | 'settings' | 'schema'>('dashboard');
   
   // Dashboard State
   const [history, setHistory] = useState<DatasetUpload[]>([]);
@@ -576,13 +575,7 @@ export default function App() {
                 <Sliders size={15} />
                 <span>Schema Specs</span>
               </li>
-              <li
-                className={`nav-link ${activeTab === 'audit' ? 'active' : ''}`}
-                onClick={() => setActiveTab('audit')}
-              >
-                <Database size={15} />
-                <span>System Logs</span>
-              </li>
+
             </ul>
           </nav>
         </div>
@@ -1782,70 +1775,7 @@ export default function App() {
             </div>
           )}
 
-          {/* VIEW 5: SYSTEM LOGS */}
-          {activeTab === 'audit' && (
-            <div className="dashboard-view animate-fade-in">
-              <div className="view-header">
-                <h1 className="view-title">System Audit Logs</h1>
-                <p className="view-subtitle">Audit records of rules modifications, processing runs, and system actions.</p>
-              </div>
 
-              <div className="glass-panel settings-card" style={{ padding: '2.5rem' }}>
-                <h3 className="section-title" style={{ fontSize: '1.25rem', marginBottom: '1.5rem' }}>Security & Operation Logs</h3>
-                
-                <div className="table-wrapper">
-                  <table className="custom-table" style={{ fontSize: '0.825rem' }}>
-                    <thead>
-                      <tr>
-                        <th>Timestamp</th>
-                        <th>Component</th>
-                        <th>Event Description</th>
-                        <th>Severity</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>2026-06-16 22:06:12</td>
-                        <td><span className="badge badge-info" style={{ fontSize: '0.65rem' }}>System</span></td>
-                        <td>Vite production preview server running on port 5174</td>
-                        <td><span style={{ color: 'var(--success-text)', fontWeight: 600 }}>INFO</span></td>
-                      </tr>
-                      <tr>
-                        <td>2026-06-16 21:54:12</td>
-                        <td><span className="badge badge-success" style={{ fontSize: '0.65rem' }}>Database</span></td>
-                        <td>MySQL connection pool established successfully with database `transaction_validator`</td>
-                        <td><span style={{ color: 'var(--success-text)', fontWeight: 600 }}>INFO</span></td>
-                      </tr>
-                      <tr>
-                        <td>2026-06-16 21:54:10</td>
-                        <td><span className="badge badge-warning" style={{ fontSize: '0.65rem' }}>Rules</span></td>
-                        <td>Validation rules reloaded: loaded SG (+65), IN (+91), US (+1), MY (+60) from table `validation_rules_phone`</td>
-                        <td><span style={{ color: 'var(--warning-text)', fontWeight: 600 }}>WARN</span></td>
-                      </tr>
-                      <tr>
-                        <td>2026-06-16 21:54:10</td>
-                        <td><span className="badge badge-warning" style={{ fontSize: '0.65rem' }}>Rules</span></td>
-                        <td>Date validation blueprint updated: added default JS regex configurations</td>
-                        <td><span style={{ color: 'var(--warning-text)', fontWeight: 600 }}>WARN</span></td>
-                      </tr>
-                      <tr>
-                        <td>2026-06-16 21:30:44</td>
-                        <td><span className="badge badge-danger" style={{ fontSize: '0.65rem' }}>Validator</span></td>
-                        <td>Processed validation run on file `mock_transactions.csv` (150 rows parsed, 30 invalid items recorded in DB)</td>
-                        <td><span style={{ color: 'var(--danger-text)', fontWeight: 600 }}>ERROR</span></td>
-                      </tr>
-                      <tr>
-                        <td>2026-06-16 21:12:02</td>
-                        <td><span className="badge badge-info" style={{ fontSize: '0.65rem' }}>System</span></td>
-                        <td>Express backend server listening on port 5000 in local dev mode</td>
-                        <td><span style={{ color: 'var(--success-text)', fontWeight: 600 }}>INFO</span></td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          )}
         </main>
       </div>
     </div>
